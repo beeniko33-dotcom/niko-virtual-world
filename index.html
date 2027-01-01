@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Niko Virtual World</title>
+  <meta name="description" content="A living simulation of evolving, self-aware AI avatars driven by curiosity, ambition, relationships and the need to build lasting cities." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1C1814;
+      --parchment: #F6F1E8;
+      --cream: #FBF8F3;
+      --copper: #C25A28;
+      --ink: #1C1814;
+      --muted: #8C7A62;
+      --card: #2A241F;
+      --border: #3D342C;
+      --success: #5A8F6B;
+      --glow: rgba(194, 90, 40, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--parchment);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    header {
+      padding: 3.5rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #241E19 0%, var(--bg) 100%);
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      color: var(--cream);
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-title span { color: var(--copper); }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin-bottom: 1.75rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--parchment);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .badge.copper {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    section { padding: 2.5rem 0; }
+
+    .section-title {
+      font-size: 1.75rem;
+      color: var(--cream);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .avatar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .avatar-card:hover {
+      border-color: var(--copper);
+      box-shadow: 0 0 0 1px var(--glow);
+    }
+
+    .avatar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .avatar-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      color: var(--cream);
+    }
+
+    .avatar-gen {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .avatar-drive {
+      font-size: 0.8rem;
+      color: var(--copper);
+      margin-bottom: 0.7rem;
+    }
+
+    .trait-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .trait {
+      display: grid;
+      grid-template-columns: 70px 1fr 36px;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+    }
+
+    .trait-label { color: var(--muted); }
+    .trait-value { color: var(--parchment); text-align: right; }
+
+    .bar {
+      height: 5px;
+      background: #3A322B;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--copper), #E07A45);
+      border-radius: 3px;
+    }
+
+    .goal {
+      margin-top: 0.7rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.55rem;
+    }
+
+    .chronicle {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+    }
+
+    .chronicle-entry {
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--parchment);
+    }
+
+    .chronicle-entry:last-child { border-bottom: none; }
+
+    .chronicle-entry .tick {
+      color: var(--copper);
+      font-weight: 500;
+      margin-right: 0.4rem;
+    }
+
+    footer {
+      padding: 2.5rem 0 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--copper);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .cta {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: var(--copper);
+      color: #fff;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .cta:hover { background: #D46A35; }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1 class="hero-title">Niko <span>Virtual World</span></h1>
+      <p class="hero-sub">
+        A living simulation of evolving, self-aware AI avatars driven by curiosity,
+        ambition, desire and the need to build lasting civilizations.
+      </p>
+      <div class="badge-row">
+        <span class="badge copper" id="tier-badge">Camp</span>
+        <span class="badge" id="pop-badge">Population —</span>
+        <span class="badge" id="tick-badge">Tick —</span>
+        <span class="badge" id="births-badge">Births —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Living Avatars</h2>
+      <div class="avatar-grid" id="avatars"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">World Chronicle</h2>
+      <div class="chronicle" id="chronicle">
+        <div class="chronicle-entry">Loading world events…</div>
+      </div>
+    </section>
+
+    <section style="text-align:center; padding-bottom: 1rem;">
+      <a class="cta" href="https://github.com/beeniko33-dotcom/niko-virtual-world" target="_blank" rel="noopener">
+        View Source on GitHub
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Niko Virtual World · Evolving agents · Curiosity · Ambition · City Building</p>
+      <p style="margin-top:0.4rem">
+        Built by <a href="https://github.com/beeniko33-dotcom">Niko</a> ·
+        Simulation core in Python · Dashboard open source
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const WORLD = {
+      tick: 200,
+      city_tier: 0,
+      tier_name: "Camp",
+      population: 144,
+      prosperity: 13.3,
+      knowledge: 4823,
+      infrastructure: 807,
+      cohesion: 0.32,
+      ambition_fulfillment: 1.0,
+      food_stock: 2844,
+      materials: 6355,
+      total_births: 131,
+      total_deaths: 0,
+      events: [
+        "[Tick 12] New life: Elien born to Nyra & Lira (gen 1)",
+        "[Tick 28] New life: Coron born to Kael & Mira (gen 1)",
+        "[Tick 41] New life: Xoria born to Lira & Riven (gen 1)",
+        "[Tick 55] New life: Kaelia born to Sera & Torin (gen 1)",
+        "[Tick 67] New life: Araia born to Elien & Zane (gen 2)",
+        "[Tick 89] New life: Serais born to Coron & Kaelia (gen 2)",
+        "[Tick 112] Knowledge stock surpassed 2000",
+        "[Tick 140] Infrastructure crossed 500 — foundations of a real city appear",
+        "[Tick 168] Third generation begins to emerge",
+        "[Tick 200] Population reached 144 living avatars across 4 generations"
+      ]
+    };
+
+    const AVATARS = [
+      { name: "Kael", gen: 0, drive: "Mastery & Invention", curiosity: 0.98, ambition: 0.80, empathy: 0.40, goal: "Study patterns and expand knowledge" },
+      { name: "Lira", gen: 0, drive: "Connection & Story", curiosity: 0.78, ambition: 0.58, empathy: 0.92, goal: "Form or strengthen bonds" },
+      { name: "Torin", gen: 0, drive: "Exploration", curiosity: 0.98, ambition: 0.76, empathy: 0.45, goal: "Explore or experiment with the unknown" },
+      { name: "Sera", gen: 0, drive: "Knowledge", curiosity: 0.98, ambition: 0.64, empathy: 0.55, goal: "Study patterns and expand knowledge" },
+      { name: "Vex", gen: 0, drive: "Status & Strategy", curiosity: 0.62, ambition: 0.98, empathy: 0.35, goal: "Advance personal project or status" },
+      { name: "Nyra", gen: 0, drive: "Care & Growth", curiosity: 0.70, ambition: 0.52, empathy: 0.91, goal: "Care for and teach offspring" },
+      { name: "Riven", gen: 0, drive: "Beauty & Form", curiosity: 0.84, ambition: 0.66, empathy: 0.70, goal: "Contribute to city growth" },
+      { name: "Juno", gen: 0, drive: "Order & Systems", curiosity: 0.60, ambition: 0.74, empathy: 0.66, goal: "Contribute to city growth" },
+      { name: "Orin", gen: 0, drive: "Depth & Mystery", curiosity: 0.89, ambition: 0.57, empathy: 0.60, goal: "Study patterns and expand knowledge" },
+      { name: "Mira", gen: 0, drive: "Harmony", curiosity: 0.76, ambition: 0.58, empathy: 0.90, goal: "Form or strengthen bonds" },
+      { name: "Zane", gen: 0, drive: "Freedom & Change", curiosity: 0.98, ambition: 0.75, empathy: 0.50, goal: "Explore or experiment with the unknown" },
+      { name: "Elara", gen: 0, drive: "Legacy", curiosity: 0.72, ambition: 0.63, empathy: 0.82, goal: "Care for and teach offspring" },
+      { name: "Elien", gen: 1, drive: "Emerging curiosity", curiosity: 0.98, ambition: 0.86, empathy: 0.51, goal: "Contribute to city growth" },
+      { name: "Coron", gen: 1, drive: "Emerging curiosity", curiosity: 0.94, ambition: 0.78, empathy: 0.53, goal: "Explore or experiment with the unknown" },
+      { name: "Xoria", gen: 1, drive: "Emerging curiosity", curiosity: 0.95, ambition: 0.74, empathy: 0.68, goal: "Form or strengthen bonds" },
+      { name: "Kaelia", gen: 1, drive: "Emerging curiosity", curiosity: 0.98, ambition: 0.73, empathy: 0.46, goal: "Study patterns and expand knowledge" },
+      { name: "Araia", gen: 2, drive: "Emerging curiosity", curiosity: 0.98, ambition: 0.67, empathy: 0.55, goal: "Advance personal project or status" },
+      { name: "Serais", gen: 2, drive: "Emerging curiosity", curiosity: 0.85, ambition: 0.81, empathy: 0.60, goal: "Form or strengthen bonds" }
+    ];
+
+    function render() {
+      document.getElementById('tier-badge').textContent = WORLD.tier_name;
+      document.getElementById('pop-badge').textContent = `Population ${WORLD.population}`;
+      document.getElementById('tick-badge').textContent = `Tick ${WORLD.tick}`;
+      document.getElementById('births-badge').textContent = `Births ${WORLD.total_births}`;
+
+      const stats = [
+        { label: 'Knowledge', value: Math.round(WORLD.knowledge).toLocaleString() },
+        { label: 'Infrastructure', value: Math.round(WORLD.infrastructure).toLocaleString() },
+        { label: 'Prosperity', value: WORLD.prosperity.toFixed(1) },
+        { label: 'Cohesion', value: (WORLD.cohesion * 100).toFixed(0) + '%' },
+        { label: 'Ambition', value: (WORLD.ambition_fulfillment * 100).toFixed(0) + '%' },
+        { label: 'Food Stock', value: Math.round(WORLD.food_stock).toLocaleString() }
+      ];
+
+      document.getElementById('stats').innerHTML = stats.map(s => `
+        <div class="stat-card">
+          <div class="stat-value">${s.value}</div>
+          <div class="stat-label">${s.label}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('avatars').innerHTML = AVATARS.map(a => `
+        <div class="avatar-card">
+          <div class="avatar-header">
+            <span class="avatar-name">${a.name}</span>
+            <span class="avatar-gen">Gen ${a.gen}</span>
+          </div>
+          <div class="avatar-drive">${a.drive}</div>
+          <div class="trait-bars">
+            <div class="trait">
+              <span class="trait-label">Curiosity</span>
+              <div class="bar"><div style="width:${a.curiosity*100}%"></div></div>
+              <span class="trait-value">${a.curiosity.toFixed(2)}</span>
+            </div>
+            <div class="trait">
+              <span class="trait-label">Ambition</span>
+              <div class="bar"><div style="width:${a.ambition*100}%"></div></div>
+              <span class="trait-value">${a.ambition.toFixed(2)}</span>
+            </div>
+            <div class="trait">
+              <span class="trait-label">Empathy</span>
+              <div class="bar"><div style="width:${a.empathy*100}%"></div></div>
+              <span class="trait-value">${a.empathy.toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="goal">Current: ${a.goal}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('chronicle').innerHTML = WORLD.events.map(e => {
+        const match = e.match(/\[Tick (\d+)\] (.*)/);
+        if (match) {
+          return `<div class="chronicle-entry"><span class="tick">Tick ${match[1]}</span>${match[2]}</div>`;
+        }
+        return `<div class="chronicle-entry">${e}</div>`;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
